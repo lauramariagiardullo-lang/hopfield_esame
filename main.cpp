@@ -1,3 +1,5 @@
+#include <opencv2/imgcodecs.hpp>
+#include <opencv2/imgproc.hpp>
 #include <exception>
 #include <iostream>
 
@@ -16,7 +18,7 @@ int main()
                  "corrispondente immagine binarizzata \n ";
 
     auto nomi_file{pf::get_file_names(pf::path_cartella_immagini)};
-    sf::RenderWindow w(sf::VideoMode(1400, 1100),
+    sf::RenderWindow w(sf::VideoMode(1450, 1100),
                        "immagini addestramento rete");
     for (auto& file : nomi_file) {
       pf::Immagine imag(file);

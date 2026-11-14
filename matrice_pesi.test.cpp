@@ -3,6 +3,7 @@
 #include "costanti.hpp"
 #include "doctest.h"
 #include <fstream>
+#include <sstream>
 
 TEST_CASE("Testo Matrice_Pesi - costruttore -inizalizzazione a 0.0")
 {
@@ -149,7 +150,92 @@ TEST_CASE("Testo Matrice_Pesi - verifico simmetria")
   }
 }
 
-TEST_CASE("Testo Matrice_Pesi - salvataggio su file contenuto in una cartella "
+TEST_CASE("Testo () - modifica e lettura elementi non const")
+{
+  pf::Matrice_Pesi matrix(6);
+  matrix(0, 4) = 4.2;
+  matrix(4, 0) = 4.2;
+  matrix(3, 5) = -1.8;
+  matrix(5, 3) = -1.8;
+  CHECK(matrix(0, 0) == 0.0);
+  CHECK(matrix(0, 4) == 4.2);
+  CHECK(matrix(4, 0) == 4.2);
+  CHECK(matrix(3, 5) == -1.8);
+  CHECK(matrix(5, 3) == -1.8);
+  CHECK(matrix(1, 0) == 0.0);
+  CHECK(matrix(4, 4) == 0.0);
+}
+
+TEST_CASE("testo () - lettura elementi const")
+{
+  pf::Matrice_Pesi matrix(6);
+  matrix(0, 2) = 11.2;
+  matrix(2, 0) = 11.2;
+  matrix(4, 5) = -2.6;
+  matrix(5, 4) = -2.6;
+  pf::Matrice_Pesi const& matrix_const{matrix};
+  CHECK(matrix_const(0, 2) == 11.2);
+  CHECK(matrix_const(2, 0) == 11.2);
+  CHECK(matrix_const(4, 5) == -2.6);
+  CHECK(matrix_const(5, 4) == -2.6);
+  CHECK(matrix_const(4, 4) == 0.0);
+  CHECK(matrix_const(2, 3) == 0.0);
+}
+
+TEST_CASE("test == - matrici vuote")
+{
+  pf::Matrice_Pesi m1(0);
+  pf::Matrice_Pesi m2(0);
+  CHECK(m1 == m2);
+}
+
+TEST_CASE(" testo == - matrice uguale a se stessa")
+{
+  pf::Matrice_Pesi matrix(6);
+  CHECK(matrix == matrix);
+}
+
+TEST_CASE("testo == - matrici di dimensioni diverse")
+{
+  pf::Matrice_Pesi m1(5);
+  pf::Matrice_Pesi m2(12);
+  CHECK((m1 == m2) == false);
+}
+
+TEST_CASE("testo == - matrici con dimensioni uguali ma valori differenti")
+{
+  pf::Matrice_Pesi m1(5);
+  m1(3, 4) = 2.8;
+  m1(4, 3) = 2.8;
+  m1(4, 1) = -7.1;
+  m1(1, 4) = -7.1;
+  pf::Matrice_Pesi m2(5);
+  m2(1, 2) = 5.5;
+  m2(2, 1) = 5.5;
+  m2(3, 1) = -1.0;
+  m2(1, 3) = -1.0;
+  CHECK((m1 == m2) == false);
+}
+
+TEST_CASE("Testo salva - sovrascrittura di un file già esistente")
+{
+  std::filesystem::path path_file{"file_matrice"};
+  std::ofstream file_txt_scrittura(path_file);
+  file_txt_scrittura << "contenuto vecchio";
+  pf::Matrice_Pesi matrix(4);
+  matrix(0, 2) = -2.3;
+  matrix(2, 0) = -2.3;
+  CHECK_NOTHROW(matrix.salva(path_file));
+  CHECK(std::filesystem::file_size(path_file) > 0);
+  std::ifstream file_txt_lettura(path_file);
+  std::string riga_0_attesa{"0 0 -2.2999999999999998 0 "};
+  std::string riga_0_letta;
+  std::getline(file_txt_lettura, riga_0_letta);
+  CHECK(riga_0_letta == riga_0_attesa);
+  std::filesystem::remove(path_file);
+}
+
+TEST_CASE("Testo salva - salvataggio su file contenuto in una cartella "
           "inesistente")
 {
   std::filesystem::path p1{"cartella inesistente"};
@@ -159,7 +245,7 @@ TEST_CASE("Testo Matrice_Pesi - salvataggio su file contenuto in una cartella "
   CHECK_THROWS(hebbs.salva(p2));
 }
 
-TEST_CASE("Testo Matrice_Pesi - caricamento da file inesistente")
+TEST_CASE("Testo carica - caricamento da file inesistente")
 {
   std::filesystem::path p{"file_inesistente"};
   pf::Matrice_Pesi hebbs;
@@ -167,7 +253,7 @@ TEST_CASE("Testo Matrice_Pesi - caricamento da file inesistente")
   CHECK_THROWS(hebbs.carica(p));
 }
 
-TEST_CASE("Testo Matrice_Pesi - caricamento da formato dati incompatibile")
+TEST_CASE("Testo carica - caricamento da formato dati incompatibile")
 {
   pf::Matrice_Pesi hebbs;
   std::filesystem::path p{"file_test"};
@@ -179,7 +265,8 @@ TEST_CASE("Testo Matrice_Pesi - caricamento da formato dati incompatibile")
   std::filesystem::remove(p);
 }
 
-TEST_CASE("Testo Matrice_Pesi - salva e carica lo stesso oggetto")
+TEST_CASE(
+    "Testo salva e carica - salvattaggio e caricamento dello stesso oggetto")
 {
   std::filesystem::path p{"test_file"};
   pf::Matrice_Pesi iniziale;
@@ -191,4 +278,50 @@ TEST_CASE("Testo Matrice_Pesi - salva e carica lo stesso oggetto")
   finale.carica(p);
   CHECK(iniziale == finale);
   std::filesystem::remove(p);
+}
+
+TEST_CASE("Testo operator << - matrice con 3x3 con elementi positivi")
+{
+  pf::Matrice_Pesi matrix(3);
+  matrix(0, 1) = 3.0;
+  matrix(1, 0) = 3.0;
+  std::ostringstream output;
+  output << matrix;
+  std::string stringa_matrix{"0 3 0 \n"
+                             "3 0 0 \n"
+                             "0 0 0 \n"};
+  CHECK(output.str() == stringa_matrix);
+}
+
+TEST_CASE("testo operator << - matrice 3x3 con elementi misti")
+{
+  pf::Matrice_Pesi matrix(3);
+  matrix(0, 2) = -5.0;
+  matrix(2, 0) = -5.0;
+  matrix(1, 2) = 2.0;
+  matrix(2, 1) = 2.0;
+  std::ostringstream output;
+  output << matrix;
+  std::string stringa_matrix{"0 0 -5 \n"
+                             "0 0 2 \n"
+                             "-5 2 0 \n"};
+  CHECK(output.str() == stringa_matrix);
+}
+
+TEST_CASE("Testo operator << - matrice vuota")
+{
+  pf::Matrice_Pesi matrix(0);
+  std::ostringstream output;
+  output << matrix;
+  std::string stringa_matrix("");
+  CHECK(output.str() == stringa_matrix);
+}
+
+TEST_CASE("testo operator << - matrice con un solo elemento")
+{
+  pf::Matrice_Pesi matrix{1};
+  std::ostringstream output;
+  output << matrix;
+  std::string stringa_matrix{"0 \n"};
+  CHECK(output.str() == stringa_matrix);
 }

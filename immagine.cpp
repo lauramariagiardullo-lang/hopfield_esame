@@ -23,7 +23,7 @@ get_file_names(std::filesystem::path const& cartella)
     throw std::runtime_error(
         "la cartella è vuota o non contiene oggetti validi");
   }
-  std::sort(file_names.begin(),file_names.end());
+  std::sort(file_names.begin(), file_names.end());
   return file_names;
 }
 
@@ -43,7 +43,7 @@ cv::Size Immagine::size_originale() const
 
 cv::Mat Immagine::resize_interpolazione()
 {
-  cv::Size dimensioni{altezza_immagine, larghezza_immagine};
+  cv::Size dimensioni{larghezza_immagine, altezza_immagine};
   cv::resize(image_originale_, image_interpolata_, dimensioni, 0.0, 0.0,
              cv::INTER_LINEAR);
   return image_interpolata_;

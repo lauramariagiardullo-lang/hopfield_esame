@@ -2,6 +2,8 @@
 #include "pattern.hpp"
 #include "costanti.hpp"
 #include "doctest.h"
+#include "fstream"
+#include <algorithm>
 
 TEST_CASE("testo costruttore (parametrico) - size, stato neuroni")
 {
@@ -239,4 +241,45 @@ TEST_CASE("testo corruzione_rumore_casuale - probabilità corruzione intermedia"
   pf::Pattern corrotto{pf::corruzione_rumore_casuale(originale, 0.6)};
   CHECK(originale.size() == corrotto.size());
   CHECK((originale == corrotto) == false);
+}
+
+TEST_CASE("testo insieme_pattern - cartella con immagini valide")
+{
+  auto pattern = pf::insieme_pattern(
+      "/home/mariavittoria/hopfield_esame/immagini_addestramento_rete");
+  CHECK(pattern.size() == pf::N_immagini_usate_per_addestramento);
+}
+
+TEST_CASE("testo insieme_pattern - cartella vuota")
+{
+  std::filesystem::path path{"cartella"};
+  REQUIRE(std::filesystem::create_directory(path));
+  CHECK_THROWS(pf::insieme_pattern(path));
+  std::filesystem::remove(path);
+}
+
+TEST_CASE("testo insieme_pattern - cartella inesistente")
+{
+  std::filesystem::path path{"cartella"};
+  CHECK_THROWS(pf::insieme_pattern(path));
+  std::filesystem::remove(path);
+}
+
+TEST_CASE("testo insieme_pattern - cartella con file non valido")
+{
+  std::filesystem::path path{"cartella"};
+  REQUIRE(std::filesystem::create_directory(path));
+  std::ofstream file(path / "file.txt");
+  REQUIRE(file);
+  file << "file di testo";
+  CHECK_THROWS(pf::insieme_pattern(path));
+  std::filesystem::remove_all(path);
+}
+
+TEST_CASE("testo insieme_pattern - verifico la dimensione dei pattern")
+{
+  auto pattern = pf::insieme_pattern(
+      "/home/mariavittoria/hopfield_esame/immagini_addestramento_rete");
+  std::for_each(pattern.begin(), pattern.end(),
+                [](pf::Pattern const& p) { CHECK(p.size() == pf::N_neuroni); });
 }

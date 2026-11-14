@@ -52,8 +52,8 @@ TEST_CASE("testo get_file_names - tre file con stessa estensione")
   std::vector<std::filesystem::path> risultato{pf::get_file_names(p)};
   std::sort(risultato.begin(), risultato.end());
   CHECK(risultato
-        == std::vector<std::filesystem::path>{
-            p / "img_a.png", p / "img_b.png", p / "img_c.png"});
+        == std::vector<std::filesystem::path>{p / "img_a.png", p / "img_b.png",
+                                              p / "img_c.png"});
   std::filesystem::remove_all(p);
 }
 
@@ -76,4 +76,45 @@ TEST_CASE("testo get_file_names - quattro file con estensioni diverse")
             p / "file_a.txt", p / "file_b.png", p / "file_c.jpg",
             p / "file_d.mp3"});
   std::filesystem::remove_all(p);
+}
+
+TEST_CASE("testo costruttore - file vuoto")
+{
+  std::filesystem::path p{"file"};
+  std::ofstream file_vuoto(p);
+  REQUIRE(file_vuoto);
+  CHECK_THROWS(pf::Immagine(p));
+  std::filesystem::remove(p);
+}
+
+TEST_CASE("testo costruttore - file non contenente un'immagine")
+{
+  std::filesystem::path p{"file"};
+  std::ofstream file_non_valido(p);
+  REQUIRE(file_non_valido);
+  file_non_valido << "file non valido \n";
+  CHECK_THROWS(pf::Immagine(p));
+  std::filesystem::remove(p);
+}
+
+TEST_CASE("testo costruttore - file valido")
+{
+  CHECK_NOTHROW(pf::Immagine("/home/mariavittoria/hopfield_esame/"
+                             "immagini_addestramento_rete/coca_cola.png"));
+}
+
+TEST_CASE("testo size_originale - confronto con le dimensioni attese (3 casi)")
+{
+  pf::Immagine img1("/home/mariavittoria/hopfield_esame/"
+                    "immagini_addestramento_rete/coca_cola.png");
+  cv::Size dimensioni_attese_1{697, 972};
+  pf::Immagine img2("/home/mariavittoria/hopfield_esame/"
+                    "immagini_addestramento_rete/foto_zebra.jpg");
+  cv::Size dimensioni_attese_2{600, 900};
+  pf::Immagine img3("/home/mariavittoria/hopfield_esame/"
+                    "immagini_addestramento_rete/orca.png");
+  cv::Size dimensioni_attese_3{782, 827};
+  CHECK(img1.size_originale() == dimensioni_attese_1);
+  CHECK(img2.size_originale() == dimensioni_attese_2);
+  CHECK(img3.size_originale() == dimensioni_attese_3);
 }

@@ -126,7 +126,7 @@ insieme_pattern(std::filesystem::path const& cartella_immagini)
                   img.resize_interpolazione();
                   p.push_back(img.binarizzazione());
                 });
-  // assert(p.size() == N_immagini_usate_per_addestramento);
+  assert(p.size() == path.size());
   return p;
 }
 

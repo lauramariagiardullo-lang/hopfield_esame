@@ -1,24 +1,24 @@
-Start testing: Oct 30 20:47 CET
+Start testing: Nov 14 20:09 CET
 ----------------------------------------------------------
 1/1 Testing: final.test
 1/1 Test: final.test
 Command: "/home/mariavittoria/hopfield_esame/build/final.test"
 Directory: /home/mariavittoria/hopfield_esame/build
-"final.test" start time: Oct 30 20:47 CET
+"final.test" start time: Nov 14 20:09 CET
 Output:
 ----------------------------------------------------------
 [doctest] doctest version is "2.4.12"
 [doctest] run with "--help" for options
 ===============================================================================
-[doctest] test cases:      46 |      46 passed | 0 failed | 0 skipped
-[doctest] assertions: 1621010 | 1621010 passed | 0 failed |
+[doctest] test cases:      76 |      76 passed | 0 failed | 0 skipped
+[doctest] assertions: 1621082 | 1621082 passed | 0 failed |
 [doctest] Status: SUCCESS!
 <end of output>
-Test time =   3.02 sec
+Test time =   4.34 sec
 ----------------------------------------------------------
 Test Passed.
-"final.test" end time: Oct 30 20:47 CET
-"final.test" time elapsed: 00:00:03
+"final.test" end time: Nov 14 20:09 CET
+"final.test" time elapsed: 00:00:04
 ----------------------------------------------------------
 
-End testing: Oct 30 20:47 CET
+End testing: Nov 14 20:09 CET

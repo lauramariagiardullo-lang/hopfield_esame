@@ -112,9 +112,9 @@ std::ostream& operator<<(std::ostream& out, Matrice_Pesi const& matrix)
 {
   std::for_each(matrix.mp_.begin(), matrix.mp_.end(),
                 [&out](std::vector<double> const& riga) {
-                  out << '\n';
                   std::for_each(riga.begin(), riga.end(),
                                 [&out](double n) { out << n << " "; });
+                  out << '\n';
                 });
   return out;
 }

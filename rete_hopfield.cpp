@@ -50,7 +50,6 @@ Pattern Rete_Hopfield::aggiornamento_pattern(Pattern& corrotto)
 
 double Rete_Hopfield::funzione_energia(Pattern const& p) const
 {
-  assert(p.size() == N_neuroni);
   std::vector<std::size_t> indici(p.size());
   assert(indici.size() == p.size());
   std::iota(indici.begin(), indici.end(), 0);
