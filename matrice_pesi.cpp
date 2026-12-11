@@ -47,12 +47,7 @@ void Matrice_Pesi::calcolo_matrice(std::vector<Pattern> const& vp)
       }
     }
   }
-  // assert((*this).è_simmetrica());
 }
-
-// std::vector<std::vector<double>>::const_iterator Matrice_Pesi::begin()
-// const{return mp_.begin();} std::vector<std::vector<double>>::const_iterator
-// Matrice_Pesi::end() const{return mp_.end();}
 
 std::vector<double> const& Matrice_Pesi::riga(std::size_t i) const
 {
@@ -121,12 +116,10 @@ std::ostream& operator<<(std::ostream& out, Matrice_Pesi const& matrix)
 
 std::istream& operator>>(std::istream& in, Matrice_Pesi& matrix)
 {
-  for (std::size_t i{0}; i != matrix.mp_.size(); ++i) {
-    for (std::size_t j{0}; j != matrix.mp_.size(); ++j) {
-      in >> matrix(i, j);
-    }
-  }
+  std::for_each(
+      matrix.mp_.begin(), matrix.mp_.end(), [&in](std::vector<double>& riga) {
+        std::for_each(riga.begin(), riga.end(), [&in](double& n) { in >> n; });
+      });
   return in;
 }
-
-} // namespace pf
+}; // namespace pf

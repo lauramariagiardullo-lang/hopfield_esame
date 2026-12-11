@@ -182,7 +182,7 @@ TEST_CASE("testo () - lettura elementi const")
   CHECK(matrix_const(2, 3) == 0.0);
 }
 
-TEST_CASE("test == - matrici vuote")
+TEST_CASE("testo == - matrici vuote")
 {
   pf::Matrice_Pesi m1(0);
   pf::Matrice_Pesi m2(0);
@@ -319,9 +319,54 @@ TEST_CASE("Testo operator << - matrice vuota")
 
 TEST_CASE("testo operator << - matrice con un solo elemento")
 {
-  pf::Matrice_Pesi matrix{1};
+  pf::Matrice_Pesi matrix(1);
   std::ostringstream output;
   output << matrix;
   std::string stringa_matrix{"0 \n"};
   CHECK(output.str() == stringa_matrix);
+}
+
+TEST_CASE("testo operator << - verifico l'output della funzione")
+{
+  pf::Matrice_Pesi matrix(2);
+  std::ostringstream output;
+  CHECK(&(output << matrix) == &output);
+}
+
+TEST_CASE("testo operator >> - matrice 3x3 con elementi misti")
+{
+  pf::Matrice_Pesi matrix(3);
+  std::istringstream input{"0 1 -4.1 1 0 0 -4.1 0 0"};
+  input >> matrix;
+  CHECK(matrix(0, 0) == 0.0);
+  CHECK(matrix(0, 1) == 1.0);
+  CHECK(matrix(0, 2) == doctest::Approx(-4.1).epsilon(0.0001));
+  CHECK(matrix(1, 0) == 1.0);
+  CHECK(matrix(1, 1) == 0.0);
+  CHECK(matrix(1, 2) == 0.0);
+  CHECK(matrix(2, 0) == doctest::Approx(-4.1).epsilon(0.0001));
+  CHECK(matrix(2, 1) == 0.0);
+  CHECK(matrix(2, 2) == 0.0);
+}
+
+TEST_CASE("testo operator >> - matrice con un solo elemento")
+{
+  pf::Matrice_Pesi matrix(1);
+  std::istringstream input{"0"};
+  input >> matrix;
+  CHECK(matrix(0, 0) == 0.0);
+}
+
+TEST_CASE("testo operator >> - matrice vuota")
+{
+  std::istringstream input{""};
+  pf::Matrice_Pesi matrix(0);
+  CHECK_NOTHROW(input >> matrix);
+}
+
+TEST_CASE("testo operator >> - verifico l'output della funzione")
+{
+  pf::Matrice_Pesi matrix(2);
+  std::istringstream input{"0 1 1 0"};
+  CHECK(&(input >> matrix) == &input);
 }

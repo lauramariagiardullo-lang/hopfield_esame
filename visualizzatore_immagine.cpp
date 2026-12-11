@@ -2,7 +2,7 @@
 
 namespace pf {
 
-visualizzatore_immagine::visualizzatore_immagine(Immagine const& img)
+Visualizzatore_Immagine::Visualizzatore_Immagine(Immagine const& img)
 {
   auto size{img.size_originale()};
   if (!texture_originale_.create(static_cast<unsigned int>(size.width),
@@ -20,10 +20,11 @@ visualizzatore_immagine::visualizzatore_immagine(Immagine const& img)
   texture_binarizzata_.update(conversione.image_binarizzata_4campi.data);
   sprite_originale_.setTexture(texture_originale_);
   sprite_binarizzata_.setTexture(texture_binarizzata_);
-  sprite_binarizzata_.setScale(15.f, 15.f);
+  sprite_binarizzata_.setScale(scala_visualizzazione_immagine_binarizzata,
+                               scala_visualizzazione_immagine_binarizzata);
 }
 
-void visualizzatore_immagine::show_image(sf::RenderWindow& window) const
+void Visualizzatore_Immagine::show_image(sf::RenderWindow& window) const
 {
   window.clear();
   window.draw(sprite_originale_);
@@ -31,8 +32,8 @@ void visualizzatore_immagine::show_image(sf::RenderWindow& window) const
   window.display();
 }
 
-void visualizzatore_immagine::gestione_finestra(
-    sf::RenderWindow& window, visualizzatore_immagine const& view)
+void Visualizzatore_Immagine::gestione_finestra(
+    sf::RenderWindow& window, Visualizzatore_Immagine const& view)
 {
   sf::Clock clock;
   while (window.isOpen() && clock.getElapsedTime().asSeconds() < 2.f) {
@@ -42,30 +43,60 @@ void visualizzatore_immagine::gestione_finestra(
         window.close();
       }
     }
-    sf::Vector2f posizione_binarizzata{
-        static_cast<float>(texture_originale_.getSize().x + 50),
-        static_cast<float>(texture_originale_.getSize().y - 700)};
     sf::Vector2f posizione_originale{30.f, 50.f};
+    sf::Vector2f posizione_binarizzata{calcolo_posizione_binarizzata(
+        posizione_originale, texture_originale_.getSize(), window.getSize().x,
+        scala_visualizzazione_immagine_binarizzata)};
     sprite_originale_.setPosition(posizione_originale);
     sprite_binarizzata_.setPosition(posizione_binarizzata);
     view.show_image(window);
   }
 };
 
+sf::Vector2f calcolo_posizione_binarizzata(sf::Vector2f posizione_originale,
+                                           sf::Vector2u dimensioni_originale,
+                                           std::size_t larghezza_finestra,
+                                           float scala)
+{
+  float larghezza_originale = static_cast<float>(dimensioni_originale.x);
+  float altezza_originale   = static_cast<float>(dimensioni_originale.y);
+  float spazio_disponibile  = static_cast<float>(larghezza_finestra)
+                            - (posizione_originale.x + larghezza_originale);
+  auto posizione_binarizzata_x =
+      posizione_originale.x + larghezza_originale
+      + (spazio_disponibile - larghezza_immagine * scala) / 2.f;
+  auto posizione_binarizzata_y =
+      posizione_originale.y
+      + (altezza_originale - altezza_immagine * scala) / 2.f;
+  return {posizione_binarizzata_x, posizione_binarizzata_y};
+}
+
 void plot_grafico(dati_grafico const& dg, plstream& plot)
 {
-  assert(dg.dati_x.size() == dg.dati_y.size());
   PLINT N_punti{static_cast<PLINT>(dg.dati_y.size())};
-  PLFLT x_max{*std::max_element(dg.dati_x.begin(), dg.dati_x.end()) + 5};
-  PLFLT y_max{*std::max_element(dg.dati_y.begin(), dg.dati_y.end()) + 5};
-  PLFLT x_min{0.0};
-  PLFLT y_min{*std::min_element(dg.dati_y.begin(), dg.dati_y.end()) - 5};
+  limiti_grafico lg{calcolo_limiti(dg)};
   plot.init();
-  plot.env(x_min, x_max, y_min, y_max, 0, 1);
+  plot.env(lg.x_min, lg.x_max, lg.y_min, lg.y_max, 0, 1);
   plot.lab(dg.etichetta_asse_x.data(), dg.etichetta_asse_y.data(),
            dg.titolo.data());
   plot.line(N_punti, dg.dati_x.data(), dg.dati_y.data());
 };
+
+limiti_grafico calcolo_limiti(dati_grafico const& dg)
+{
+  if (dg.dati_x.empty() || dg.dati_y.empty()) {
+    throw std::runtime_error("dati grafico non forniti");
+  }
+  if (dg.dati_x.size() != dg.dati_y.size()) {
+    throw std::runtime_error("formato dati grafico non corretto");
+  }
+  PLFLT x_max{*std::max_element(dg.dati_x.begin(), dg.dati_x.end()) + 5};
+  PLFLT y_max{*std::max_element(dg.dati_y.begin(), dg.dati_y.end()) + 5};
+  PLFLT x_min{0.0};
+  PLFLT y_min{*std::min_element(dg.dati_y.begin(), dg.dati_y.end()) - 5};
+  limiti_grafico lg{x_min, x_max, y_min, y_max};
+  return lg;
+}
 
 void show_grafico_finestra(dati_grafico const& dg)
 {
@@ -74,11 +105,12 @@ void show_grafico_finestra(dati_grafico const& dg)
   plot_grafico(dg, plot);
 }
 
-void salva_grafico_file(dati_grafico const& dg)
+void salva_grafico_file(dati_grafico const& dg,
+                        std::filesystem::path const& file_grafico)
 {
   plstream plot;
   plot.sdev("png");
-  plot.sfnam("grafico_energia.png");
+  plot.sfnam(file_grafico.string().c_str());
   plot_grafico(dg, plot);
 }
 

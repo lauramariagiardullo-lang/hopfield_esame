@@ -4,7 +4,6 @@ project(finalpf VERSION 0.1.0)
 # abilita il supporto per i test, tra cui l'opzione BUILD_TESTING usata sotto
 include(CTest)
 
-
 # esporta il compilation database, utile per altri strumenti, a partire dall'editor
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -53,5 +52,8 @@ if (BUILD_TESTING)
   target_link_libraries(final.test PRIVATE sfml-graphics opencv_core opencv_imgproc opencv_imgcodecs PkgConfig::PLPLOT_CXX plplot)
 
   add_test(NAME final.test COMMAND final.test)
+
+  set_tests_properties(final.test PROPERTIES
+    ENVIRONMENT "LSAN_OPTIONS=suppressions=${CMAKE_SOURCE_DIR}/lsan.supp")
 
 endif()

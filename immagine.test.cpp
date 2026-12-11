@@ -50,7 +50,6 @@ TEST_CASE("testo get_file_names - tre file con stessa estensione")
   REQUIRE(file2);
   REQUIRE(file3);
   std::vector<std::filesystem::path> risultato{pf::get_file_names(p)};
-  std::sort(risultato.begin(), risultato.end());
   CHECK(risultato
         == std::vector<std::filesystem::path>{p / "img_a.png", p / "img_b.png",
                                               p / "img_c.png"});
@@ -70,7 +69,6 @@ TEST_CASE("testo get_file_names - quattro file con estensioni diverse")
   REQUIRE(file3);
   REQUIRE(file4);
   std::vector<std::filesystem::path> risultato{pf::get_file_names(p)};
-  std::sort(risultato.begin(), risultato.end());
   CHECK(risultato
         == std::vector<std::filesystem::path>{
             p / "file_a.txt", p / "file_b.png", p / "file_c.jpg",
@@ -117,4 +115,29 @@ TEST_CASE("testo size_originale - confronto con le dimensioni attese (3 casi)")
   CHECK(img1.size_originale() == dimensioni_attese_1);
   CHECK(img2.size_originale() == dimensioni_attese_2);
   CHECK(img3.size_originale() == dimensioni_attese_3);
+}
+
+TEST_CASE(
+    "testo conversione_openCV_to_SFML - verifico il numero di canali finali")
+{
+  cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(33, 20, 55));
+  cv::Mat binarizzata(30, 30, CV_8UC1, cv::Scalar(250));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/binarizzata.png",
+      binarizzata));
+  pf::Immagine img_1(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  pf::Immagine img_2(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/binarizzata.png");
+  pf::image_4campi quattro_ch_1{img_1.conversione_openCV_to_SFML()};
+  pf::image_4campi quattro_ch_2{img_2.conversione_openCV_to_SFML()};
+  CHECK(quattro_ch_1.image_originale_4campi.channels() == 4);
+  CHECK(quattro_ch_2.image_binarizzata_4campi.channels() == 4);
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/binarizzata.png");
 }

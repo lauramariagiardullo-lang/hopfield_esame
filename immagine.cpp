@@ -51,9 +51,9 @@ cv::Mat Immagine::resize_interpolazione()
 
 Pattern Immagine::binarizzazione()
 {
-  cv::Mat image_bianconero(altezza_immagine, larghezza_immagine, CV_8UC1);
-  cv::cvtColor(image_interpolata_, image_bianconero, cv::COLOR_BGR2GRAY);
-  cv::threshold(image_bianconero, image_binarizzata_, limite_colore, 255,
+  cv::Mat image_scala_grigi(altezza_immagine, larghezza_immagine, CV_8UC1);
+  cv::cvtColor(image_interpolata_, image_scala_grigi, cv::COLOR_BGR2GRAY);
+  cv::threshold(image_scala_grigi, image_binarizzata_, limite_colore, 255,
                 cv::THRESH_BINARY);
   Pattern p;
   assert(p.size() == N_neuroni);
@@ -76,8 +76,7 @@ image_4campi Immagine::conversione_openCV_to_SFML() const
   cv::cvtColor(image_originale_, conversione.image_originale_4campi,
                cv::COLOR_BGR2RGBA);
   cv::cvtColor(image_binarizzata_, conversione.image_binarizzata_4campi,
-               cv::COLOR_GRAY2BGRA);
+               cv::COLOR_GRAY2RGBA);
   return conversione;
 };
-
 } // namespace pf

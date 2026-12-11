@@ -11,17 +11,12 @@ class Matrice_Pesi
 
  public:
   explicit Matrice_Pesi();
-  explicit Matrice_Pesi(std::size_t n); //solo per facilitare i test
+  explicit Matrice_Pesi(std::size_t n); // solo per facilitare i test
 
   double calcolo_elemento_ij(std::vector<Pattern> const& vp, std::size_t i,
                              std::size_t j);
 
   void calcolo_matrice(std::vector<Pattern> const& vp);
-
-  // bool è_simmetrica(){}
-
-  // std::vector<std::vector<double>>::const_iterator begin() const;
-  // std::vector<std::vector<double>>::const_iterator end() const;
 
   std::vector<double> const& riga(std::size_t i) const;
   std::vector<double>& riga(std::size_t i);
@@ -36,8 +31,6 @@ class Matrice_Pesi
                                   Matrice_Pesi const& matrix);
   friend std::istream& operator>>(std::istream& in, Matrice_Pesi& matrix);
 };
-
-
 
 } // namespace pf
 

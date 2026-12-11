@@ -1,24 +1,32 @@
-Start testing: Nov 14 20:09 CET
+Start testing: Dec 11 19:31 CET
 ----------------------------------------------------------
 1/1 Testing: final.test
 1/1 Test: final.test
 Command: "/home/mariavittoria/hopfield_esame/build/final.test"
 Directory: /home/mariavittoria/hopfield_esame/build
-"final.test" start time: Nov 14 20:09 CET
+"final.test" start time: Dec 11 19:31 CET
 Output:
 ----------------------------------------------------------
+Setting vertical sync not supported
 [doctest] doctest version is "2.4.12"
 [doctest] run with "--help" for options
 ===============================================================================
-[doctest] test cases:      76 |      76 passed | 0 failed | 0 skipped
-[doctest] assertions: 1621082 | 1621082 passed | 0 failed |
+[doctest] test cases:     107 |     107 passed | 0 failed | 0 skipped
+[doctest] assertions: 1621153 | 1621153 passed | 0 failed |
 [doctest] Status: SUCCESS!
+-----------------------------------------------------
+Suppressions used:
+  count      bytes template
+      2        280 libplplot
+      6        288 libltdl
+-----------------------------------------------------
+
 <end of output>
-Test time =   4.34 sec
+Test time =  12.37 sec
 ----------------------------------------------------------
 Test Passed.
-"final.test" end time: Nov 14 20:09 CET
-"final.test" time elapsed: 00:00:04
+"final.test" end time: Dec 11 19:31 CET
+"final.test" time elapsed: 00:00:12
 ----------------------------------------------------------
 
-End testing: Nov 14 20:09 CET
+End testing: Dec 11 19:31 CET

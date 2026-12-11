@@ -24,7 +24,7 @@ int main()
       pf::Immagine imag(file);
       imag.resize_interpolazione();
       imag.binarizzazione();
-      pf::visualizzatore_immagine view(imag);
+      pf::Visualizzatore_Immagine view(imag);
       view.gestione_finestra(w, view);
     }
 
@@ -63,8 +63,8 @@ int main()
         pattern_selezionato, pattern_finale);
     plot_energia.dati_x.resize((plot_energia.dati_y.size()));
     std::iota(plot_energia.dati_x.begin(), plot_energia.dati_x.end(), 0.0);
-    show_grafico_finestra(plot_energia);
-    salva_grafico_file(plot_energia);
+    pf::show_grafico_finestra(plot_energia);
+    pf::salva_grafico_file(plot_energia, pf::path_file_grafico_energia);
 
   } catch (std::runtime_error const& e) {
     std::cerr << "eccezione catturata: " << e.what() << "\n";
