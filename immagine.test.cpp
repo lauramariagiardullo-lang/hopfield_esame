@@ -116,10 +116,24 @@ TEST_CASE(
                           / "hopfield_esame/file_immagini_test/originale.png");
 }
 
-TEST_CASE("testo costruttore - immagine con dimensioni non valide e rapporto "
+TEST_CASE("testo costruttore - immagine con altezza non valida e rapporto "
           "lati troppo grande")
 {
   cv::Mat originale(10, 120, CV_8UC3, cv::Scalar(20, 50, 200));
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  CHECK_THROWS(
+      pf::Immagine(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png"));
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
+}
+
+TEST_CASE("testo costruttore - immagine con larghezza non valida e rapporto "
+          "lati valido")
+{
+  cv::Mat originale(100, 20, CV_8UC3, cv::Scalar(20, 50, 200));
   REQUIRE(cv::imwrite(pf::directory_progetto
                           / "hopfield_esame/file_immagini_test/originale.png",
                       originale));
