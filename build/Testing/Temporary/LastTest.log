@@ -1,18 +1,18 @@
-Start testing: Dec 30 14:46 CET
+Start testing: Dec 30 15:05 CET
 ----------------------------------------------------------
 1/1 Testing: final.test
 1/1 Test: final.test
 Command: "/home/mariavittoria/hopfield_esame/build/final.test"
 Directory: /home/mariavittoria/hopfield_esame/build
-"final.test" start time: Dec 30 14:46 CET
+"final.test" start time: Dec 30 15:05 CET
 Output:
 ----------------------------------------------------------
 Setting vertical sync not supported
 [doctest] doctest version is "2.4.12"
 [doctest] run with "--help" for options
 ===============================================================================
-[doctest] test cases:     122 |     122 passed | 0 failed | 0 skipped
-[doctest] assertions: 1622089 | 1622089 passed | 0 failed |
+[doctest] test cases:     123 |     123 passed | 0 failed | 0 skipped
+[doctest] assertions: 1622091 | 1622091 passed | 0 failed |
 [doctest] Status: SUCCESS!
 -----------------------------------------------------
 Suppressions used:
@@ -22,11 +22,11 @@ Suppressions used:
 -----------------------------------------------------
 
 <end of output>
-Test time =  13.20 sec
+Test time =  15.76 sec
 ----------------------------------------------------------
 Test Passed.
-"final.test" end time: Dec 30 14:46 CET
-"final.test" time elapsed: 00:00:13
+"final.test" end time: Dec 30 15:05 CET
+"final.test" time elapsed: 00:00:15
 ----------------------------------------------------------
 
-End testing: Dec 30 14:46 CET
+End testing: Dec 30 15:05 CET

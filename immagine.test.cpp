@@ -97,8 +97,9 @@ TEST_CASE("testo costruttore - file non contenente un'immagine")
 
 TEST_CASE("testo costruttore - file valido")
 {
-  CHECK_NOTHROW(pf::Immagine("/home/mariavittoria/hopfield_esame/"
-                             "immagini_addestramento_rete/coca_cola.png"));
+  CHECK_NOTHROW(pf::Immagine(pf::directory_progetto
+                             / "hopfield_esame/"
+                               "immagini_addestramento_rete/coca_cola.png"));
 }
 
 TEST_CASE(
@@ -115,10 +116,24 @@ TEST_CASE(
                           / "hopfield_esame/file_immagini_test/originale.png");
 }
 
-TEST_CASE("testo costruttore - immagine con dimensioni non valide - rapporto "
+TEST_CASE("testo costruttore - immagine con dimensioni non valide e rapporto "
           "lati troppo grande")
 {
   cv::Mat originale(10, 120, CV_8UC3, cv::Scalar(20, 50, 200));
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  CHECK_THROWS(
+      pf::Immagine(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png"));
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
+}
+
+TEST_CASE(
+    "testo costruttore - dimensioni valide ma rapporto lati troppo grande")
+{
+  cv::Mat originale(30, 270, CV_8UC3, cv::Scalar(20, 50, 200));
   REQUIRE(cv::imwrite(pf::directory_progetto
                           / "hopfield_esame/file_immagini_test/originale.png",
                       originale));
@@ -145,14 +160,17 @@ TEST_CASE("testo costruttore - immagine valida con rapporto dimensioni lati "
 
 TEST_CASE("testo size_originale - confronto con le dimensioni attese (3 casi)")
 {
-  pf::Immagine img1("/home/mariavittoria/hopfield_esame/"
-                    "immagini_addestramento_rete/coca_cola.png");
+  pf::Immagine img1(pf::directory_progetto
+                    / "hopfield_esame/"
+                      "immagini_addestramento_rete/coca_cola.png");
   cv::Size dimensioni_attese_1{697, 972};
-  pf::Immagine img2("/home/mariavittoria/hopfield_esame/"
-                    "immagini_addestramento_rete/foto_zebra.jpg");
+  pf::Immagine img2(pf::directory_progetto
+                    / "hopfield_esame/"
+                      "immagini_addestramento_rete/foto_zebra.jpg");
   cv::Size dimensioni_attese_2{600, 900};
-  pf::Immagine img3("/home/mariavittoria/hopfield_esame/"
-                    "immagini_addestramento_rete/orca.png");
+  pf::Immagine img3(pf::directory_progetto
+                    / "hopfield_esame/"
+                      "immagini_addestramento_rete/orca.png");
   cv::Size dimensioni_attese_3{782, 827};
   CHECK(img1.size_originale() == dimensioni_attese_1);
   CHECK(img2.size_originale() == dimensioni_attese_2);
@@ -189,8 +207,9 @@ TEST_CASE("testo verifica_dimensioni_originale - dimensioni valide pari al "
 TEST_CASE(
     "testo resize_interpolazione - verifico le corrette dimensioni finali")
 {
-  pf::Immagine img("/home/mariavittoria/hopfield_esame/"
-                   "immagini_addestramento_rete/coca_cola.png");
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/"
+                     "immagini_addestramento_rete/coca_cola.png");
   cv::Mat interpolata{img.resize_interpolazione()};
   cv::Size dim_attese{30, 30};
   CHECK(interpolata.size() == dim_attese);
@@ -199,8 +218,9 @@ TEST_CASE(
 TEST_CASE("testo resize_interpolazione - verifico che l'immagine finale sia a "
           "3 canali")
 {
-  pf::Immagine img("/home/mariavittoria/hopfield_esame/"
-                   "immagini_addestramento_rete/coca_cola.png");
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/"
+                     "immagini_addestramento_rete/coca_cola.png");
   cv::Mat interpolata{img.resize_interpolazione()};
   CHECK(interpolata.type() == CV_8UC3);
 }
@@ -209,49 +229,51 @@ TEST_CASE("testo resize_interpolazione - verifico i colori finali, immagine di "
           "partenza monocromatica")
 {
   cv::Mat originale(300, 400, CV_8UC3, cv::Scalar(200, 40, 60));
-  REQUIRE(cv::imwrite(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
-      originale));
-  pf::Immagine img(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png");
   cv::Mat interpolata{img.resize_interpolazione()};
   for (int i{0}; i != interpolata.rows; ++i) {
     for (int j{0}; j != interpolata.cols; ++j) {
       CHECK((interpolata.at<cv::Vec3b>(i, j)) == cv::Vec3b(200, 40, 60));
     }
   }
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
 }
 
 TEST_CASE("testo binarizzazione - immagine di partenza nera")
 {
   cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(0, 0, 0));
-  REQUIRE(cv::imwrite(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
-      originale));
-  pf::Immagine img(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png");
   cv::Mat img_interpolata{img.resize_interpolazione()};
   pf::Pattern p{img.binarizzazione()};
   pf::Pattern atteso(900, pf::Stato_Neurone::negativo);
   CHECK(p == atteso);
-  std::filesystem::remove(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
 }
 
 TEST_CASE("testo binarizzazione - immagine di partenza bianca")
 {
   cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(255, 255, 255));
-  REQUIRE(cv::imwrite(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
-      originale));
-  pf::Immagine img(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png");
   cv::Mat img_interpolata{img.resize_interpolazione()};
   pf::Pattern p{img.binarizzazione()};
   pf::Pattern atteso(900, pf::Stato_Neurone::positivo);
   CHECK(p == atteso);
-  std::filesystem::remove(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
 }
 
 TEST_CASE(
@@ -285,34 +307,34 @@ TEST_CASE("testo binarizzazione - verifico pattern finale completamente "
           "partenza monocromatica non tutta nera)")
 {
   cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(40, 60, 80));
-  REQUIRE(cv::imwrite(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
-      originale));
-  pf::Immagine img(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png");
   cv::Mat interpolata{img.resize_interpolazione()};
   pf::Pattern p{img.binarizzazione()};
   pf::Pattern atteso(900, pf::Stato_Neurone::negativo);
   CHECK(p == atteso);
-  std::filesystem::remove(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
 }
 
 TEST_CASE("testo binarizzazione - verifico pattern finale completamente "
           "positivo (con immagine di partenza monocromatica non tutta bianca)")
 {
   cv::Mat originale(300, 400, CV_8UC3, cv::Scalar(150, 180, 90));
-  REQUIRE(cv::imwrite(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
-      originale));
-  pf::Immagine img(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png");
   cv::Mat img_interpolata{img.resize_interpolazione()};
   pf::Pattern p{img.binarizzazione()};
   pf::Pattern atteso(900, pf::Stato_Neurone::positivo);
   CHECK(p == atteso);
-  std::filesystem::remove(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
 }
 
 TEST_CASE("testo binarizzazione - verifico pattern finale misto")
@@ -321,19 +343,19 @@ TEST_CASE("testo binarizzazione - verifico pattern finale misto")
   originale.at<cv::Vec3b>(0, 0)   = {0, 0, 0};
   originale.at<cv::Vec3b>(15, 15) = {255, 255, 255};
   originale.at<cv::Vec3b>(1, 4)   = {150, 180, 130};
-  REQUIRE(cv::imwrite(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
-      originale));
-  pf::Immagine img(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png");
   cv::Mat img_interpolata{img.resize_interpolazione()};
   pf::Pattern p{img.binarizzazione()};
   CHECK(p[0] == pf::Stato_Neurone::negativo);
   CHECK(p[1] == pf::Stato_Neurone::negativo);
   CHECK(p[34] == pf::Stato_Neurone::positivo);
   CHECK(p[465] == pf::Stato_Neurone::positivo);
-  std::filesystem::remove(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
 }
 
 TEST_CASE(
@@ -341,29 +363,29 @@ TEST_CASE(
 {
   cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(33, 20, 55));
   cv::Mat binarizzata(30, 30, CV_8UC1, cv::Scalar(250));
-  REQUIRE(cv::imwrite(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
-      originale));
-  pf::Immagine img_1(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  pf::Immagine img_1(pf::directory_progetto
+                     / "hopfield_esame/file_immagini_test/originale.png");
   img_1.resize_interpolazione();
   img_1.binarizzazione();
   pf::image_4campi quattro_ch_1{img_1.conversione_openCV_to_SFML()};
   CHECK(quattro_ch_1.image_originale_4campi.channels() == 4);
   CHECK(quattro_ch_1.image_binarizzata_4campi.channels() == 4);
-  std::filesystem::remove(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
 }
 
 TEST_CASE(
     "testo conversione_openCV_to_SFML - conversione pixel immagine originale")
 {
   cv::Mat originale(600, 400, CV_8UC3, cv::Scalar(90, 50, 40));
-  REQUIRE(cv::imwrite(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
-      originale));
-  pf::Immagine img(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  REQUIRE(cv::imwrite(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png",
+                      originale));
+  pf::Immagine img(pf::directory_progetto
+                   / "hopfield_esame/file_immagini_test/originale.png");
   pf::image_4campi quattro_ch{img.conversione_openCV_to_SFML()};
   cv::Vec4b pixel_0{quattro_ch.image_originale_4campi.at<cv::Vec4b>(0, 0)};
   cv::Vec4b pixel_1{quattro_ch.image_originale_4campi.at<cv::Vec4b>(50, 50)};
@@ -375,6 +397,6 @@ TEST_CASE(
   CHECK(pixel_1[1] == 50);
   CHECK(pixel_1[2] == 90);
   CHECK(pixel_1[3] == 255);
-  std::filesystem::remove(
-      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  std::filesystem::remove(pf::directory_progetto
+                          / "hopfield_esame/file_immagini_test/originale.png");
 }

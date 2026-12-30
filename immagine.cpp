@@ -47,8 +47,8 @@ bool Immagine::verifica_dimensioni_originale() const
     valida = false;
   }
   if (static_cast<double>(
-          std::max(image_originale_.rows, image_originale_.cols)
-          / std::min(image_originale_.rows, image_originale_.cols))
+          std::max(image_originale_.rows, image_originale_.cols))
+          / std::min(image_originale_.rows, image_originale_.cols)
       > rapporto_max_lati_img_orginale) {
     valida = false;
   }
