@@ -118,6 +118,156 @@ TEST_CASE("testo size_originale - confronto con le dimensioni attese (3 casi)")
 }
 
 TEST_CASE(
+    "testo resize_interpolazione - verifico le corrette dimensioni finali")
+{
+  pf::Immagine img("/home/mariavittoria/hopfield_esame/"
+                   "immagini_addestramento_rete/coca_cola.png");
+  cv::Mat interpolata{img.resize_interpolazione()};
+  cv::Size dim_attese{30, 30};
+  CHECK(interpolata.size() == dim_attese);
+}
+
+TEST_CASE("testo resize_interpolazione - verifico che l'immagine finale sia a "
+          "3 canali")
+{
+  pf::Immagine img("/home/mariavittoria/hopfield_esame/"
+                   "immagini_addestramento_rete/coca_cola.png");
+  cv::Mat interpolata{img.resize_interpolazione()};
+  CHECK(interpolata.type() == CV_8UC3);
+}
+
+TEST_CASE("testo resize_interpolazione - verifico i colori finali, immagine di "
+          "partenza monocromatica")
+{
+  cv::Mat originale(300, 400, CV_8UC3, cv::Scalar(200, 40, 60));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  pf::Immagine img(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  cv::Mat interpolata{img.resize_interpolazione()};
+  for (int i{0}; i != interpolata.rows; ++i) {
+    for (int j{0}; j != interpolata.cols; ++j) {
+      CHECK((interpolata.at<cv::Vec3b>(i, j)) == cv::Vec3b(200, 40, 60));
+    }
+  }
+}
+
+TEST_CASE("testo binarizzazione - immagine di partenza nera")
+{
+  cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(0, 0, 0));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  pf::Immagine img(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  cv::Mat img_interpolata{img.resize_interpolazione()};
+  pf::Pattern p{img.binarizzazione()};
+  pf::Pattern atteso(900, pf::Stato_Neurone::negativo);
+  CHECK(p == atteso);
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+}
+
+TEST_CASE("testo binarizzazione - immagine di partenza bianca")
+{
+  cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(255, 255, 255));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  pf::Immagine img(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  cv::Mat img_interpolata{img.resize_interpolazione()};
+  pf::Pattern p{img.binarizzazione()};
+  pf::Pattern atteso(900, pf::Stato_Neurone::positivo);
+  CHECK(p == atteso);
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+}
+
+TEST_CASE(
+    "testo binarizzazione - immagine di partenza sul valore di soglia") // dovrebbe
+                                                                        // dare
+                                                                        // negativo
+                                                                        // per
+                                                                        // come
+                                                                        // è
+                                                                        // definita
+                                                                        // threshold
+                                                                        // in
+                                                                        // openCV
+{
+  cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(127, 127, 127));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  pf::Immagine img(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  cv::Mat img_interpolata{img.resize_interpolazione()};
+  pf::Pattern p{img.binarizzazione()};
+  pf::Pattern atteso(900, pf::Stato_Neurone::negativo);
+  CHECK(p == atteso);
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+}
+
+TEST_CASE("testo binarizzazione - verifico pattern finale completamente "
+          "negativo (con immagine di "
+          "partenza monocromatica non tutta nera)")
+{
+  cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(40, 60, 80));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  pf::Immagine img(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  cv::Mat interpolata{img.resize_interpolazione()};
+  pf::Pattern p{img.binarizzazione()};
+  pf::Pattern atteso(900, pf::Stato_Neurone::negativo);
+  CHECK(p == atteso);
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+}
+
+TEST_CASE("testo binarizzazione - verifico pattern finale completamente "
+          "positivo (con immagine di partenza monocromatica non tutta bianca)")
+{
+  cv::Mat originale(300, 400, CV_8UC3, cv::Scalar(150, 180, 90));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  pf::Immagine img(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  cv::Mat img_interpolata{img.resize_interpolazione()};
+  pf::Pattern p{img.binarizzazione()};
+  pf::Pattern atteso(900, pf::Stato_Neurone::positivo);
+  CHECK(p == atteso);
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+}
+
+TEST_CASE("testo binarizzazione - verifico pattern finale misto")
+{
+  cv::Mat originale(30, 30, CV_8UC3, cv::Scalar(50, 60, 70));
+  originale.at<cv::Vec3b>(0, 0)   = {0, 0, 0};
+  originale.at<cv::Vec3b>(15, 15) = {255, 255, 255};
+  originale.at<cv::Vec3b>(1, 4)   = {150, 180, 130};
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  pf::Immagine img(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  cv::Mat img_interpolata{img.resize_interpolazione()};
+  pf::Pattern p{img.binarizzazione()};
+  CHECK(p[0] == pf::Stato_Neurone::negativo);
+  CHECK(p[1] == pf::Stato_Neurone::negativo);
+  CHECK(p[34] == pf::Stato_Neurone::positivo);
+  CHECK(p[465] == pf::Stato_Neurone::positivo);
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+}
+
+TEST_CASE(
     "testo conversione_openCV_to_SFML - verifico il numero di canali finali")
 {
   cv::Mat originale(400, 300, CV_8UC3, cv::Scalar(33, 20, 55));
@@ -140,4 +290,28 @@ TEST_CASE(
       "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
   std::filesystem::remove(
       "/home/mariavittoria/hopfield_esame/file_immagini_test/binarizzata.png");
+}
+
+TEST_CASE(
+    "testo conversione_openCV_to_SFML - conversione pixel immagine originale")
+{
+  cv::Mat originale(600, 400, CV_8UC3, cv::Scalar(90, 50, 40));
+  REQUIRE(cv::imwrite(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png",
+      originale));
+  pf::Immagine img(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
+  pf::image_4campi quattro_ch{img.conversione_openCV_to_SFML()};
+  cv::Vec4b pixel_0{quattro_ch.image_originale_4campi.at<cv::Vec4b>(0, 0)};
+  cv::Vec4b pixel_1{quattro_ch.image_originale_4campi.at<cv::Vec4b>(50, 50)};
+  CHECK(pixel_0[0] == 40);
+  CHECK(pixel_0[1] == 50);
+  CHECK(pixel_0[2] == 90);
+  CHECK(pixel_0[3] == 255);
+  CHECK(pixel_1[0] == 40);
+  CHECK(pixel_1[1] == 50);
+  CHECK(pixel_1[2] == 90);
+  CHECK(pixel_1[3] == 255);
+  std::filesystem::remove(
+      "/home/mariavittoria/hopfield_esame/file_immagini_test/originale.png");
 }
