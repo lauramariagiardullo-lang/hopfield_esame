@@ -33,6 +33,8 @@ class Immagine
  public:
   explicit Immagine(std::filesystem::path const& file_path);
 
+  bool verifica_dimensioni_originale() const;
+
   cv::Size size_originale() const;
 
   cv::Mat resize_interpolazione();

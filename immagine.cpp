@@ -34,7 +34,26 @@ Immagine::Immagine(std::filesystem::path const& file_path)
   if (image_originale_.empty()) {
     throw std::runtime_error("file non valido, impossibile caricare il file");
   }
+  if (!verifica_dimensioni_originale()) {
+    throw std::runtime_error("dimensioni dell'immagine non valide");
+  }
 }
+
+bool Immagine::verifica_dimensioni_originale() const
+{
+  bool valida{true};
+  if (image_originale_.rows < static_cast<int>(altezza_immagine)
+      || image_originale_.cols < static_cast<int>(larghezza_immagine)) {
+    valida = false;
+  }
+  if (static_cast<double>(
+          std::max(image_originale_.rows, image_originale_.cols)
+          / std::min(image_originale_.rows, image_originale_.cols))
+      > rapporto_max_lati_img_orginale) {
+    valida = false;
+  }
+  return valida;
+};
 
 cv::Size Immagine::size_originale() const
 {

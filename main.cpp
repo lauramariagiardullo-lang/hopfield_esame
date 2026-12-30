@@ -44,7 +44,7 @@ int main()
                                                        // nel caso cambio il
                                                        // range
     int n;
-    if (!(std::cin >> n) || n > pf::N_immagini_usate_per_addestramento
+    if (!(std::cin >> n) || n >= pf::N_immagini_usate_per_addestramento
         || n < 0) {
       throw std::runtime_error("il valore inserito per la scelta del pattern "
                                "da corrompere non è valida");

@@ -90,6 +90,10 @@ Pattern Rete_Hopfield::richiamo(char metodo_corruzione,
           "il tipo associato alla probabilità per il calcolo del rumore "
           "casuale non è accettabile");
     }
+    if (probabilità < 0 || probabilità > 1) {
+      throw std::runtime_error(
+          "il valore delle probabilità inserito non è valido");
+    }
     Pattern corrotto{corruzione_rumore_casuale(originale, probabilità)};
     vettore_energia.push_back(Valore_Neurone(corrotto[0]));
     return convergenza(corrotto, vettore_energia);
